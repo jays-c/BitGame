@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Binary Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Binary Game</h1>
+    
+    <!-- Info Panel -->
+    <div class="info-panel">
+      <div>Score: <span id="score">0</span></div>
+      <div>Level: <span id="level">1</span></div>
+      <div>Lines Left: <span id="lines-left">5</span></div>
+    </div>
+
+    <!-- Game Area -->
+    <div class="labels">
+      <div>128</div><div>64</div><div>32</div><div>16</div>
+      <div>8</div><div>4</div><div>2</div><div>1</div>
+    </div>
+
+    <div id="game-area"></div>
+
+    <!-- Status -->
+    <p>Target: <strong id="target">0</strong></p>
+    <p>Status: <span id="status"></span></p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
