@@ -317,6 +317,10 @@
     <div class="label">Streak</div>
     <div class="val streak" id="streak">0</div>
   </div>
+  <div class="score-card">
+  <div class="label">Mistakes</div>
+  <div class="val" id="mistakes">0</div>
+</div>
 </div>
 
 <div class="target-area">
@@ -382,10 +386,11 @@
   const streakDisplay = document.getElementById("streak");
   const progressBar = document.getElementById("progress");
   const hintRow = document.getElementById("hint-row");
-
+  const mistakesDisplay = document.getElementById("mistakes");
 
   let playerName = "";
-  function init() {
+  let mistakes = 0;
+ function init() {
   playerName = prompt("Enter your name:");
 
   if (!playerName || playerName.trim() === "") {
@@ -494,7 +499,7 @@
       const points = hintUsed ? 5 : 10;
       score += points;
 
-      saveScore(); // save AFTER updating score
+      //saveScore(); // save AFTER updating score
       streak++;
       scoreDisplay.textContent = score;
       streakDisplay.textContent = streak;
@@ -507,17 +512,26 @@
 
       setTimeout(() => newRound(), 1200);
     } else {
-      streak = 0;
-      streakDisplay.textContent = 0;
-      statusDisplay.textContent = "❌ Not quite — try again!";
-      statusDisplay.className = "status-bar wrong";
+  streak = 0;
+  streakDisplay.textContent = 0;
 
-      document.querySelectorAll(".tile").forEach(tile => {
-        tile.classList.remove("shake");
-        void tile.offsetWidth;
-        tile.classList.add("shake");
-      });
-    }
+  mistakes++;
+  mistakesDisplay.textContent = mistakes;
+
+  statusDisplay.textContent = `❌ Wrong! (${mistakes}/5 mistakes)`;
+  statusDisplay.className = "status-bar wrong";
+
+  document.querySelectorAll(".tile").forEach(tile => {
+    tile.classList.remove("shake");
+    void tile.offsetWidth;
+    tile.classList.add("shake");
+  });
+
+  if (mistakes >= 5) {
+     console.log("GAME OVER TRIGGERED");
+    gameOver();
+  }
+}
   }
 
   function showHint() {
@@ -548,6 +562,47 @@ function loadLeaderboard() {
         `;
       });
     });
+}
+
+function gameOver() {
+
+  fetch("save_score.php", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name: playerName,
+      score: score,
+      round: round
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+
+    alert(
+      `GAME OVER\n\n` +
+      `Player: ${playerName}\n` +
+      `Score: ${score}\n` +
+      `Rounds Completed: ${round}\n` +
+      `Mistakes: ${mistakes}`
+    );
+
+    loadLeaderboard();
+
+    // Restart game
+    score = 0;
+    round = 1;
+    streak = 0;
+    mistakes = 0;
+
+    scoreDisplay.textContent = score;
+    roundDisplay.textContent = round;
+    streakDisplay.textContent = streak;
+    mistakesDisplay.textContent = mistakes;
+
+    newRound();
+  });
 }
 
   document.addEventListener("keydown", e => {
