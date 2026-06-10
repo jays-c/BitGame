@@ -2,33 +2,565 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Binary Game</title>
-  <link rel="stylesheet" href="style.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #071e26;
+      color: #e0f7ff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #00d4ff;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+      text-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #5a8fa0;
+      margin-bottom: 2rem;
+      letter-spacing: 1px;
+    }
+
+    .scoreboard {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .score-card {
+      background: #0d2e3a;
+      border: 1px solid #1a4a5a;
+      border-radius: 10px;
+      padding: 0.6rem 1.4rem;
+      text-align: center;
+    }
+
+    .score-card .label {
+      font-size: 0.7rem;
+      color: #5a8fa0;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .score-card .val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #00d4ff;
+    }
+
+    .score-card .val.streak { color: #ffd166; }
+
+    .target-area {
+      background: #0d2e3a;
+      border: 1px solid #1a4a5a;
+      border-radius: 14px;
+      padding: 1.2rem 2.5rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      min-width: 280px;
+    }
+
+    .target-label {
+      font-size: 0.75rem;
+      color: #5a8fa0;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+
+    .target-number {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .target-binary {
+      font-size: 0.8rem;
+      color: #3d6b80;
+      font-family: monospace;
+      margin-top: 0.3rem;
+      letter-spacing: 3px;
+    }
+
+    .game-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .labels-row {
+      display: grid;
+      grid-template-columns: repeat(8, 70px);
+      gap: 6px;
+    }
+
+    .bit-label {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #3d6b80;
+      padding: 4px 0;
+      letter-spacing: 0.5px;
+    }
+
+    .tiles-row {
+      display: grid;
+      grid-template-columns: repeat(8, 70px);
+      gap: 6px;
+    }
+
+    .tile {
+      background: #0d2e3a;
+      border: 2px solid #1a4a5a;
+      border-radius: 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #2a5a70;
+      cursor: pointer;
+      padding: 16px 0;
+      text-align: center;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tile:hover {
+      border-color: #00d4ff;
+      color: #00d4ff;
+    }
+
+    .tile.active {
+      background: #00d4ff;
+      border-color: #00d4ff;
+      color: #071e26;
+    }
+
+    .tile.shake {
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .tile.pop {
+      animation: pop 0.2s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(0.88); }
+      100% { transform: scale(1); }
+    }
+
+    .value-row {
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .current-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #ffd166;
+      min-width: 80px;
+      text-align: center;
+      transition: color 0.2s;
+    }
+
+    .current-value.match { color: #06d6a0; }
+
+    .diff-indicator {
+      font-size: 0.85rem;
+      color: #5a8fa0;
+      min-width: 60px;
+    }
+
+    .diff-indicator.above { color: #ef476f; }
+    .diff-indicator.below { color: #5a8fa0; }
+
+    .actions {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.65rem 2rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: #00d4ff;
+      color: #071e26;
+    }
+
+    .btn-primary:hover { opacity: 0.88; }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid #1a4a5a;
+      color: #5a8fa0;
+    }
+
+    .btn-secondary:hover { border-color: #00d4ff; color: #00d4ff; }
+
+    .status-bar {
+      margin-top: 1rem;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      height: 1.4rem;
+      transition: opacity 0.2s;
+    }
+
+    .status-bar.correct { color: #06d6a0; }
+    .status-bar.wrong   { color: #ef476f; }
+
+    .progress-bar-wrap {
+      margin-top: 1.8rem;
+      width: 100%;
+      max-width: 596px;
+      background: #0d2e3a;
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #00d4ff;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    .hint-row {
+      margin-top: 0.6rem;
+      font-size: 0.75rem;
+      color: #3d6b80;
+    }
+
+    .leaderboard {
+  margin-top: 2rem;
+  background: #0d2e3a;
+  padding: 1rem;
+  border-radius: 10px;
+  width: 400px;
+}
+
+.leaderboard h2 {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #00d4ff;
+}
+
+.leaderboard table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.leaderboard th,
+.leaderboard td {
+  padding: 8px;
+  text-align: center;
+  border-bottom: 1px solid #1a4a5a;
+}
+
+.leaderboard th {
+  color: #ffd166;
+}
+  </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Binary Game</h1>
-    
-    <!-- Info Panel -->
-    <div class="info-panel">
-      <div>Score: <span id="score">0</span></div>
-      <div>Level: <span id="level">1</span></div>
-      <div>Lines Left: <span id="lines-left">5</span></div>
-    </div>
 
-    <!-- Game Area -->
-    <div class="labels">
-      <div>128</div><div>64</div><div>32</div><div>16</div>
-      <div>8</div><div>4</div><div>2</div><div>1</div>
-    </div>
+<h1>Binary Game</h1>
+<p class="subtitle">Convert the decimal number to binary</p>
 
-    <div id="game-area"></div>
-
-    <!-- Status -->
-    <p>Target: <strong id="target">0</strong></p>
-    <p>Status: <span id="status"></span></p>
+<div class="scoreboard">
+  <div class="score-card">
+    <div class="label">Score</div>
+    <div class="val" id="score">0</div>
   </div>
+  <div class="score-card">
+    <div class="label">Round</div>
+    <div class="val" id="round">1</div>
+  </div>
+  <div class="score-card">
+    <div class="label">Streak</div>
+    <div class="val streak" id="streak">0</div>
+  </div>
+</div>
 
-  <script src="script.js"></script>
+<div class="target-area">
+  <div class="target-label">Target</div>
+  <div class="target-number" id="target">—</div>
+  <div class="target-binary" id="target-binary">&nbsp;</div>
+</div>
+
+<div class="game-area">
+  <div class="labels-row" id="labels"></div>
+  <div class="tiles-row" id="grid"></div>
+</div>
+
+<div class="value-row">
+  <div class="current-value" id="value">0</div>
+  <div class="diff-indicator" id="diff"></div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" onclick="checkAnswer()">Check ✓</button>
+  <button class="btn btn-secondary" onclick="resetTiles()">Clear</button>
+  <button class="btn btn-secondary" onclick="showHint()">Hint</button>
+</div>
+
+<div class="status-bar" id="status"></div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progress" style="width: 0%"></div>
+</div>
+
+<div class="hint-row" id="hint-row"></div>
+<div class="leaderboard">
+  <h2>🏆 Leaderboard</h2>
+  <table id="leaderboardTable">
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Player</th>
+        <th>Score</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+<script>
+  const BIT_VALUES = [128, 64, 32, 16, 8, 4, 2, 1];
+  let bits = Array(8).fill(0);
+  let target = 0;
+  let score = 0;
+  let round = 1;
+  let streak = 0;
+  let hintUsed = false;
+
+  const grid = document.getElementById("grid");
+  const labels = document.getElementById("labels");
+  const valueDisplay = document.getElementById("value");
+  const targetDisplay = document.getElementById("target");
+  const targetBinary = document.getElementById("target-binary");
+  const statusDisplay = document.getElementById("status");
+  const diffDisplay = document.getElementById("diff");
+  const scoreDisplay = document.getElementById("score");
+  const roundDisplay = document.getElementById("round");
+  const streakDisplay = document.getElementById("streak");
+  const progressBar = document.getElementById("progress");
+  const hintRow = document.getElementById("hint-row");
+
+
+  let playerName = "";
+  function init() {
+  playerName = prompt("Enter your name:");
+
+  if (!playerName || playerName.trim() === "") {
+    playerName = "Anonymous";
+  }
+
+  BIT_VALUES.forEach((val, i) => {
+    const lbl = document.createElement("div");
+    lbl.className = "bit-label";
+    lbl.textContent = val;
+    labels.appendChild(lbl);
+
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.textContent = "0";
+    tile.dataset.index = i;
+    tile.onclick = () => toggleBit(i, tile);
+    grid.appendChild(tile);
+  });
+
+  newRound();
+  loadLeaderboard();
+}
+
+  function toggleBit(index, tile) {
+    bits[index] = bits[index] === 0 ? 1 : 0;
+    tile.textContent = bits[index];
+    tile.classList.toggle("active");
+    tile.classList.remove("pop");
+    void tile.offsetWidth;
+    tile.classList.add("pop");
+    updateValue();
+  }
+
+  function updateValue() {
+    const sum = bits.reduce((acc, b, i) => acc + b * BIT_VALUES[i], 0);
+    valueDisplay.textContent = sum;
+
+    const match = sum === target;
+    valueDisplay.classList.toggle("match", match);
+
+    if (match) {
+      diffDisplay.textContent = "= target ✓";
+      diffDisplay.className = "diff-indicator";
+    } else if (sum > target) {
+      diffDisplay.textContent = `+${sum - target} too high`;
+      diffDisplay.className = "diff-indicator above";
+    } else {
+      diffDisplay.textContent = `−${target - sum} too low`;
+      diffDisplay.className = "diff-indicator below";
+    }
+
+    progressBar.style.width = Math.min(100, Math.round((sum / target) * 100)) + "%";
+  }
+
+  function generateTarget() {
+    return Math.floor(Math.random() * 255) + 1;
+  }
+
+  function newRound() {
+    target = generateTarget();
+    targetDisplay.textContent = target;
+    targetBinary.textContent = "\u00a0";
+    hintUsed = false;
+    hintRow.textContent = "";
+    statusDisplay.textContent = "";
+    statusDisplay.className = "status-bar";
+    resetTiles(false);
+  }
+
+  function resetTiles(updateUI = true) {
+    bits = Array(8).fill(0);
+    document.querySelectorAll(".tile").forEach(tile => {
+      tile.textContent = "0";
+      tile.classList.remove("active", "shake", "pop");
+    });
+    if (updateUI) updateValue();
+    else {
+      valueDisplay.textContent = "0";
+      valueDisplay.classList.remove("match");
+      diffDisplay.textContent = "";
+      progressBar.style.width = "0%";
+    }
+  }
+   function saveScore() {
+  fetch("save_score.php", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name: playerName,
+      score: score,
+      round: round
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    loadLeaderboard();
+  });
+}
+  function checkAnswer() {
+    const current = bits.reduce((acc, b, i) => acc + b * BIT_VALUES[i], 0);
+
+    if (current === target) {
+      const points = hintUsed ? 5 : 10;
+      score += points;
+
+      saveScore(); // save AFTER updating score
+      streak++;
+      scoreDisplay.textContent = score;
+      streakDisplay.textContent = streak;
+      roundDisplay.textContent = ++round;
+
+      statusDisplay.textContent = hintUsed ? `✅ Correct! +${points} pts (hint used)` : `✅ Correct! +${points} pts`;
+      statusDisplay.className = "status-bar correct";
+
+      targetBinary.textContent = target.toString(2).padStart(8, "0").split("").join(" ");
+
+      setTimeout(() => newRound(), 1200);
+    } else {
+      streak = 0;
+      streakDisplay.textContent = 0;
+      statusDisplay.textContent = "❌ Not quite — try again!";
+      statusDisplay.className = "status-bar wrong";
+
+      document.querySelectorAll(".tile").forEach(tile => {
+        tile.classList.remove("shake");
+        void tile.offsetWidth;
+        tile.classList.add("shake");
+      });
+    }
+  }
+
+  function showHint() {
+    hintUsed = true;
+    const binary = target.toString(2).padStart(8, "0");
+    hintRow.textContent = `Hint: ${binary.split("").join(" ")}`;
+    targetBinary.textContent = binary.split("").join(" ");
+  }
+
+
+
+
+function loadLeaderboard() {
+  fetch("get_scores.php")
+    .then(response => response.json())
+    .then(data => {
+      const tbody = document.querySelector("#leaderboardTable tbody");
+
+      tbody.innerHTML = "";
+
+      data.forEach((player, index) => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${player.player_name}</td>
+            <td>${player.score}</td>
+          </tr>
+        `;
+      });
+    });
+}
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter") checkAnswer();
+    if (e.key === "Escape") resetTiles();
+    const num = parseInt(e.key);
+    if (num >= 1 && num <= 8) {
+      const tiles = document.querySelectorAll(".tile");
+      toggleBit(num - 1, tiles[num - 1]);
+    }
+  });
+
+  init();
+</script>
 </body>
 </html>
